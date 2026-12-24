@@ -621,6 +621,7 @@
 <p>Total Opens: <b id="bossTotalOpens">Loading...</b></p>
 <p>Opens Today: <b id="bossTodayOpens">Loading...</b></p>
 <p>Last Person: <b id="bossLastVisit">-</b></p>
+<p>👤 Accounts Created: <b id="bossAccountCount">Loading...</b></p><div id="bossAccountList" style="text-align:left;font-size:15px;line-height:1.8"></div>
 <button class="btn green" onclick="loadBossPeople()">🔄 REFRESH PEOPLE</button>
 </div>
     <p id="appMsg" style="text-align:center;color:#00a86b;font-weight:bold"></p><span class="label">Boss
@@ -667,6 +668,45 @@ function loadBossPeople(){
     }
     if(tries>20) clearInterval(timer);
   },500);
+})();
+</script>
+<script>
+(function(){
+function getDB(){return window.BDC_DB||(typeof BDC_DB!=="undefined"?BDC_DB:null);}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+var synced=false;
+function syncAccounts(db){
+ if(synced)return; synced=true;
+ try{
+  var users=JSON.parse(localStorage.getItem("bdc2_users")||"{}");
+  Object.keys(users).forEach(function(phone){
+   var clean=String(phone).replace(/[^0-9+]/g,"");
+   if(clean&&users[phone]&&users[phone].name){
+    db.ref("bdc2_accounts/"+clean).update({name:users[phone].name,phone:phone,lastSeen:Date.now()});
+   }
+  });
+ }catch(e){}
+}
+function loadAccounts(db){
+ var count=document.getElementById("bossAccountCount");
+ var list=document.getElementById("bossAccountList");
+ if(!count||!list)return;
+ db.ref("bdc2_accounts").once("value").then(function(s){
+  var v=s.val()||{}; var keys=Object.keys(v);
+  keys.sort(function(a,b){return (v[a].lastSeen||0)-(v[b].lastSeen||0);});
+  count.innerText=keys.length;
+  list.innerHTML=keys.length?keys.map(function(k,i){
+   return (i+1)+". <b>"+esc(v[k].name)+"</b> - "+esc(v[k].phone||k)+"<br>";
+  }).join(""):"No account in cloud yet. New accounts will show here.";
+ });
+}
+var tries=0;
+var timer=setInterval(function(){
+ tries++; var db=getDB();
+ if(db){clearInterval(timer); syncAccounts(db); setTimeout(function(){loadAccounts(db);},1200);
+  setInterval(function(){synced=false;syncAccounts(db);loadAccounts(db);},10000);}
+ if(tries>20)clearInterval(timer);
+},500);
 })();
 </script>
 </body>
