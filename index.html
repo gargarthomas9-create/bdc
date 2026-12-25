@@ -691,13 +691,20 @@ function loadAccounts(db){
  var count=document.getElementById("bossAccountCount");
  var list=document.getElementById("bossAccountList");
  if(!count||!list)return;
- db.ref("bdc2_accounts").once("value").then(function(s){
-  var v=s.val()||{}; var keys=Object.keys(v);
+ window.bossDeleteAccount=function(key,name){
+  if(confirm("Delete "+name+" from Boss list?")){
+   db.ref("bdc2_blocked_accounts/"+key).set(true);
+   db.ref("bdc2_accounts/"+key).remove().then(function(){loadAccounts(db);});
+  }
+ };
+ Promise.all([db.ref("bdc2_accounts").once("value"),db.ref("bdc2_blocked_accounts").once("value")]).then(function(r){
+  var v=r[0].val()||{}; var blocked=r[1].val()||{};
+  var keys=Object.keys(v).filter(function(k){return !blocked[k];});
   keys.sort(function(a,b){return (v[a].lastSeen||0)-(v[b].lastSeen||0);});
   count.innerText=keys.length;
   list.innerHTML=keys.length?keys.map(function(k,i){
-   return (i+1)+". <b>"+esc(v[k].name)+"</b> - "+esc(v[k].phone||k)+"<br>";
-  }).join(""):"No account in cloud yet. New accounts will show here.";
+   return (i+1)+". <b>"+esc(v[k].name)+"</b> - "+esc(v[k].phone||k)+" <button onclick=\"bossDeleteAccount('"+k+"','"+esc(v[k].name).replace(/'/g,"")+"')\" style=\"background:red;color:white;border:none;border-radius:6px;padding:2px 8px\">❌</button><br>";
+  }).join(""):"No account in cloud yet.";
  });
 }
 var tries=0;
@@ -709,6 +716,195 @@ var timer=setInterval(function(){
 },500);
 })();
 </script>
-</body>
+<script>
+(function(){
+function db(){return window.BDC_DB||(typeof BDC_DB!=="undefined"?BDC_DB:null);}
+function me(){return (localStorage.getItem("bdc2_me")||"").replace(/[^0-9+]/g,"");}
+function myName(){return localStorage.getItem("bdc2_name")||"Customer";}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+var target=null,listener=null;
+var btn=document.createElement("button");
+btn.innerHTML="💬 Chat Boss";
+btn.style.cssText="position:fixed;right:15px;bottom:85px;z-index:9999;background:#0a7a42;color:white;border:none;border-radius:25px;padding:13px 18px;font-weight:bold;box-shadow:0 4px 12px #0008";
+document.body.appendChild(btn);
+var box=document.createElement("div");
+box.style.cssText="display:none;position:fixed;inset:0;z-index:10000;background:white;flex-direction:column";
+box.innerHTML='<div style="background:#0a7a42;color:white;padding:15px;font-weight:bold"><span id="pcTitle">💬 Private Chat with Boss</span> <button id="pcClose" style="float:right;background:red;color:white;border:none;border-radius:8px;padding:5px 12px">X</button></div><div id="pcMsgs" style="flex:1;overflow:auto;padding:12px;background:#f2f2f2"></div><div style="display:flex;gap:6px;padding:10px;background:white"><label style="background:#ffcc00;border-radius:50%;width:45px;height:45px;text-align:center;line-height:45px;font-size:20px">📎<input id="pcFile" type="file" accept="image/*,video/*" style="display:none"></label><input id="pcText" placeholder="Type message..." style="flex:1;padding:12px;border-radius:20px;border:1px solid #ccc"><button id="pcSend" style="background:#0a7a42;color:white;border:none;border-radius:20px;padding:0 18px;font-weight:bold">Send</button></div>';
+document.body.appendChild(box);
+function openChat(t,title){
+ if(!me()){alert("Please login first");return;}
+ target=t||me();
+ document.getElementById("pcTitle").innerText=title||"💬 Private Chat with Boss";
+ box.style.display="flex";
+ var d=db(); if(!d)return;
+ if(listener)d.ref("bdc2_private_chats/"+target+"/messages").off();
+ listener=true;
+ d.ref("bdc2_private_chats/"+target+"/messages").on("value",function(s){
+  var v=s.val()||{},el=document.getElementById("pcMsgs");
+  el.innerHTML=Object.keys(v).map(function(k){var m=v[k],mine=m.from===me();
+   var body=m.type==="image"?'<img src="'+m.data+'" style="max-width:220px;border-radius:10px">':m.type==="video"?'<video src="'+m.data+'" controls style="max-width:240px;border-radius:10px"></video>':esc(m.text);
+   return '<div style="margin:8px;text-align:'+(mine?"right":"left")+'"><div style="display:inline-block;background:'+(mine?"#0a7a42":"white")+';color:'+(mine?"white":"black")+';padding:10px;border-radius:12px;max-width:85%"><b>'+esc(m.name)+'</b><br>'+body+'</div></div>';
+  }).join("")||"No message yet. Say hello Boss!";
+  el.scrollTop=el.scrollHeight;
+ });
+}
+btn.onclick=function(){openChat(me());};
+document.getElementById("pcClose").onclick=function(){box.style.display="none";};
+function send(m){m.from=me();m.name=myName();m.time=Date.now();db().ref("bdc2_private_chats/"+target+"/messages").push(m);db().ref("bdc2_private_chats/"+target+"/info").update({name:target===me()?myName():target,phone:target,last:Date.now()});}
+document.getElementById("pcSend").onclick=function(){var t=document.getElementById("pcText");if(t.value.trim()){send({type:"text",text:t.value});t.value="";}};
+document.getElementById("pcFile").onchange=function(e){
+ var f=e.target.files[0];if(!f)return;
+ if(f.type.indexOf("video")===0&&f.size>7000000){alert("Video too big. Short video under 7MB please");return;}
+ if(f.type.indexOf("image")===0){
+  var img=new Image();img.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,800/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);send({type:"image",data:c.toDataURL("image/jpeg",0.7)});};
+  img.src=URL.createObjectURL(f);
+ }else{var r=new FileReader();r.onload=function(){send({type:"video",data:r.result});};r.readAsDataURL(f);}
+};
+window.bossOpenChat=function(phone,name){openChat(phone,"💬 "+name);};
+setInterval(function(){
+ var list=document.getElementById("bossAccountList");if(!list||document.getElementById("bossInbox")||!db())return;
+ var div=document.createElement("div");div.id="bossInbox";
+ div.innerHTML="<h3>💬 Private Chat Inbox</h3><div id='bossInboxList'>Loading...</div>";
+ list.parentNode.appendChild(div);
+ db().ref("bdc2_private_chats").on("value",function(s){
+  var v=s.val()||{},el=document.getElementById("bossInboxList");if(!el)return;
+  el.innerHTML=Object.keys(v).map(function(k){var n=(v[k].info&&v[k].info.name)||k;
+   return '<button onclick="bossOpenChat(\''+k+'\',\''+esc(n).replace(/'/g,"")+'\')" style="display:block;width:100%;text-align:left;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;background:#fff8c5">💬 <b>'+esc(n)+'</b> - '+k+'</button>';
+  }).join("")||"No private chat yet.";
+ });
+},1000);
+})();
+</script>
+<script>
+(function(){
+var BOSS="0770294403";
+function db(){return window.BDC_DB||(typeof BDC_DB!=="undefined"?BDC_DB:null);}
+function clean(p){return String(p||"").replace(/[^0-9]/g,"");}
+function me(){return clean(localStorage.getItem("bdc2_me"));}
+function myName(){return localStorage.getItem("bdc2_name")||"User";}
+function isBoss(){return me()===BOSS;}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function tm(t){if(!t)return"";var d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString();}
+var accounts={},chats={},target=null,targetName="",chatRef=null;
 
+setInterval(function(){
+ document.querySelectorAll("button").forEach(function(b){if(b.innerText.indexOf("Chat Boss")>-1)b.remove();});
+ var old=document.getElementById("bossInbox");if(old)old.remove();
+},800);
+
+var fab=document.createElement("button");
+fab.innerHTML="💬";
+fab.style.cssText="position:fixed;right:16px;bottom:88px;z-index:9998;width:58px;height:58px;border-radius:50%;border:none;background:#25d366;color:white;font-size:26px;box-shadow:0 4px 14px #0009";
+document.body.appendChild(fab);
+
+var scr=document.createElement("div");
+scr.style.cssText="display:none;position:fixed;inset:0;z-index:10001;background:#0b141a;color:white;font-family:Arial;flex-direction:column";
+scr.innerHTML='<div id="bdcHead" style="background:#0a2a5e;padding:14px;font-size:20px;font-weight:bold"></div><div id="bdcBody" style="flex:1;overflow:auto"></div><div id="bdcFoot"></div>';
+document.body.appendChild(scr);
+var head=document.getElementById("bdcHead"),body=document.getElementById("bdcBody"),foot=document.getElementById("bdcFoot");
+
+function avatar(name){
+ var colors=["#1565c0","#2e7d32","#6a1b9a","#ef6c00","#00838f","#ad1457"];
+ var c=colors[(name.charCodeAt(0)||0)%colors.length];
+ return '<div style="width:50px;height:50px;min-width:50px;border-radius:50%;background:'+c+';display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold">'+esc(name.charAt(0).toUpperCase())+'</div>';
+}
+function row(phone,name){
+ var info=(chats[phone]&&chats[phone].info)||{};
+ var last=info.lastText||"Tap to chat";
+ return '<div onclick="bdcOpenChat(\''+phone+'\',\''+esc(name).replace(/'/g,"")+'\')" style="display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #1f2c34;cursor:pointer">'+avatar(name)+'<div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:bold">'+esc(name)+'</div><div style="color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(last)+'</div></div><div style="color:#25d366;font-size:12px">'+tm(info.last)+'</div></div>';
+}
+function showList(){
+ if(chatRef)chatRef.off();
+ scr.style.display="flex";foot.innerHTML="";
+ head.innerHTML='<span onclick="bdcClose()" style="cursor:pointer">←</span>&nbsp; BDC Chats 🔵🍏';
+ var html='<div style="padding:10px"><input id="bdcSearch" placeholder="🔍 Search users..." style="width:100%;box-sizing:border-box;padding:12px;border-radius:22px;border:none;background:#1f2c34;color:white"></div><div id="bdcRows"></div>';
+ body.innerHTML=html;
+ function draw(q){
+  q=(q||"").toLowerCase();var out="";
+  if(isBoss()){
+   var list=[];
+   Object.keys(accounts).forEach(function(k){
+    var a=accounts[k]||{},p=clean(a.phone||k),n=a.name||a.fullName||p;
+    if(p&&p!==BOSS)list.push({p:p,n:n});
+   });
+   Object.keys(chats).forEach(function(p){
+    if(p!==BOSS&&!list.some(function(x){return x.p===p;}))list.push({p:p,n:(chats[p].info&&chats[p].info.name)||p});
+   });
+   list.sort(function(a,b){return (((chats[b.p]||{}).info||{}).last||0)-(((chats[a.p]||{}).info||{}).last||0);});
+   list.forEach(function(x){if(x.n.toLowerCase().indexOf(q)>-1||x.p.indexOf(q)>-1)out+=row(x.p,x.n);});
+   out=out||'<div style="padding:20px;color:#8696a0">No users found</div>';
+  }else{
+   out=row(me(),"Boss Thomas");
+   /* user room is own phone, name shown Boss Thomas */
+  }
+  document.getElementById("bdcRows").innerHTML=out;
+ }
+ draw("");
+ document.getElementById("bdcSearch").oninput=function(){draw(this.value);};
+}
+window.bdcClose=function(){scr.style.display="none";if(chatRef)chatRef.off();};
+window.bdcOpenChat=function(phone,name){
+ if(!me()){alert("Please login first");return;}
+ target=isBoss()?phone:me();
+ targetName=isBoss()?name:"Boss Thomas";
+ scr.style.display="flex";
+ head.innerHTML='<span onclick="bdcShowList()" style="cursor:pointer">←</span>&nbsp; '+esc(targetName)+'<div style="font-size:12px;font-weight:normal;color:#bcd">BDC private chat</div>';
+ foot.innerHTML='<div style="display:flex;gap:7px;padding:9px;background:#0b141a;align-items:center"><label style="background:#1f2c34;border-radius:50%;width:46px;height:46px;min-width:46px;text-align:center;line-height:46px;font-size:20px">📎<input id="bdcFile" type="file" accept="image/*,video/*" style="display:none"></label><input id="bdcText" placeholder="Message" style="flex:1;padding:13px;border-radius:24px;border:none;background:#1f2c34;color:white"><button id="bdcSend" style="background:#25d366;color:white;border:none;border-radius:50%;width:48px;height:48px;font-size:20px">➤</button></div>';
+ body.innerHTML='<div style="padding:15px;color:#8696a0">Loading...</div>';
+ if(chatRef)chatRef.off();
+ chatRef=db().ref("bdc2_private_chats/"+target+"/messages");
+ chatRef.on("value",function(s){
+  var v=s.val()||{},lastDay="";
+  body.innerHTML=Object.keys(v).map(function(k){
+   var m=v[k],mine=clean(m.from)===me(),d=new Date(m.time||Date.now());
+   var day=d.toLocaleDateString([],{month:"long",day:"numeric",year:"numeric"});
+   var div=day!==lastDay?'<div style="text-align:center;margin:12px"><span style="background:#1f2c34;padding:5px 12px;border-radius:8px;font-size:12px">'+day+'</span></div>':"";
+   lastDay=day;
+   var content=m.type==="image"?'<img src="'+m.data+'" style="max-width:240px;width:100%;border-radius:9px">':m.type==="video"?'<video src="'+m.data+'" controls style="max-width:260px;width:100%;border-radius:9px"></video>':esc(m.text);
+   return div+'<div style="display:flex;justify-content:'+(mine?"flex-end":"flex-start")+';padding:3px 10px"><div style="background:'+(mine?"#128c4a":"#1565c0")+';color:white;padding:9px 11px;border-radius:12px;max-width:78%;font-size:16px;line-height:1.35">'+content+'<div style="text-align:right;font-size:11px;opacity:.85;margin-top:3px">'+tm(m.time)+(mine?" ✓✓":"")+'</div></div></div>';
+  }).join("")||'<div style="padding:20px;text-align:center;color:#8696a0">No message yet. Say hello!</div>';
+  body.scrollTop=body.scrollHeight;
+ });
+ document.getElementById("bdcSend").onclick=function(){
+  var t=document.getElementById("bdcText");
+  if(t.value.trim()){send({type:"text",text:t.value.trim()});t.value="";}
+ };
+ document.getElementById("bdcText").onkeydown=function(e){if(e.key==="Enter")document.getElementById("bdcSend").click();};
+ document.getElementById("bdcFile").onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  if(f.type.indexOf("video")===0){
+   if(f.size>7000000){alert("Video too big. Short video under 8MB");return;}
+   var r=new FileReader();r.onload=function(){send({type:"video",data:r.result});};r.readAsDataURL(f);
+  }else{
+   var img=new Image();img.onload=function(){
+    var c=document.createElement("canvas"),s=Math.min(1,900/img.width);
+    c.width=img.width*s;c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    send({type:"image",data:c.toDataURL("image/jpeg",0.72)});
+   };img.src=URL.createObjectURL(f);
+  }
+ };
+};
+window.bdcShowList=showList;
+function send(m){
+ m.from=me();m.name=myName();m.time=Date.now();
+ var last=m.type==="image"?"📸 Photo":m.type==="video"?"🎥 Video":m.text;
+ db().ref("bdc2_private_chats/"+target+"/messages").push(m);
+ db().ref("bdc2_private_chats/"+target+"/info").update({
+  name:isBoss()?targetName:myName(),phone:target,last:Date.now(),lastText:last
+ });
+}
+fab.onclick=function(){
+ if(!me()){alert("Please login first");return;}
+ if(!db()){alert("Cloud loading, wait small");return;}
+ showList();
+};
+setInterval(function(){
+ if(!db()||fab.dataset.on)return;fab.dataset.on=1;
+ db().ref("bdc2_accounts").on("value",function(s){accounts=s.val()||{};});
+ db().ref("bdc2_private_chats").on("value",function(s){chats=s.val()||{};});
+},700);
+})();
+</script>
+</body>
 </html>
