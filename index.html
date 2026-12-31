@@ -9,6 +9,7 @@
   <title>BDC - Big Dreamer Construction</title>  
   <script>setInterval(()=>{var h=document.querySelector('#home');document.body.classList.toggle('bdcInside',!!h&&getComputedStyle(h).display!='none');document.querySelectorAll('button,a,div').forEach(e=>{if(e.textContent.length<30&&e.textContent.includes('Chat with Boss'))e.classList.add('bdcFloat')})},500)</script> 
   <script>setInterval(()=>{document.querySelectorAll('button,a,div').forEach(e=>{if(e.textContent.trim()=='💬')e.classList.add('bdcFloat')})},500)</script>
+  <script>setInterval(()=>{document.querySelectorAll('button,a,div,span').forEach(e=>{if(e.textContent.trim()=='👇')e.classList.add('bdcFloat')})},500)</script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
   <style> 
