@@ -903,7 +903,7 @@ setInterval(function(){
 (function(){
 function clean(p){return String(p||"").replace(/[^0-9]/g,"");}
 function db(){return window.BDC_DB||null;}
-function blockedMsg(){alert("🚫 BLOCKED ACCOUNT\nThis account was blocked by Boss Thomas.\nIt can't be created again.");}
+function blockedMsg(){alert("🚫 BLOCKED ACCOUNT\nThis account was block.\nIt can't be created again.");}
 function cleanLocal(blocked){
  try{
   var users=JSON.parse(localStorage.getItem("bdc2_users")||"{}");
@@ -1227,9 +1227,9 @@ function dashInfo(i){
     });
     return;
   }
-  let a=[&quot;🏢 Company Info\nBig Dreamer Construction (BDC)\nBoss: Thomas Gargar\nSinkor, Monrovia\nFrom foundation to today.&quot;,&quot;🔨 Services &amp; Prices\nPOP, Painting, Tiles, Plumbing, Electrical. Tap Estimate for price.&quot;,&quot;📋 Estimates\nEstimates customer make will show here.&quot;,&quot;👥 Customers\nCustomer list will show here.&quot;,&quot;🏗️ Jobs\nJobs and projects will show here.&quot;,&quot;👷 Workers\nWorkers list will show here.&quot;,&quot;🧱 Materials\nMaterials list will show here.&quot;,&quot;💰 Money\nMoney in and out will show here.&quot;,&quot;🖼️ Photos\nPhotos of BDC work will show here.&quot;];
+  let a=[&quot;🏢 Company Info\nBig Dreamer Construction (BDC)\nBoss: Thomas Gargar\Pipline Road Johnsonville Monrovia\nFrom foundation to today.&quot;,&quot;🔨 Services &amp; Prices\nPOP, Painting, Tiles, Plumbing, Electrical. Tap Estimate for price.&quot;,&quot;📋 Estimates\nEstimates customer make will show here.&quot;,&quot;👥 Customers\nCustomer list will show here.&quot;,&quot;🏗️ Jobs\nJobs and projects will show here.&quot;,&quot;👷 Workers\nWorkers list will show here.&quot;,&quot;🧱 Materials\nMaterials list will show here.&quot;,&quot;💰 Money\nMoney in and out will show here.&quot;,&quot;🖼️ Photos\nPhotos of BDC work will show here.&quot;];
   addMsg(a[i],'helper');
-  buttons([&quot;← BACK TO DASHBOARD&quot;,&quot;🏠 START OVER&quot;], k=>k==0?showDashboard():startHelper());
+  buttons([&quot;← BACK TO DASHBOARD&quot;,&quot;🏠 Repeat&quot;], k=>k==0?showDashboard():startHelper());
 }
 </script></body></html>" style="width:100%;height:100%;border:none"></iframe>
 </div><style>
@@ -1328,5 +1328,58 @@ function closeRealCall(){
   document.getElementById('realCall').style.display='none';
 }
 </script></body>
-
+<script>
+(function(){
+function DB(){return window.BDC_DB||window.db;}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function shrink(src,cb){
+ if(!src||src.indexOf('data:image')!==0)return cb(src||'');
+ var img=new Image();
+ img.onload=function(){
+  var w=img.width,h=img.height,m=900;
+  if(w>m){h=Math.round(h*m/w);w=m;}
+  var c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(img,0,0,w,h);
+  cb(c.toDataURL('image/jpeg',0.72));
+ };
+ img.onerror=function(){cb(src)};
+ img.src=src;
+}
+window.doPost=function(){
+ var t=document.getElementById('postText');
+ var p=document.getElementById('postPreview');
+ var text=t?t.value.trim():'';
+ var photo='';
+ if(p){photo=p.src||''; if(photo.indexOf('data:image')!==0)photo='';}
+ if(!text&&!photo){alert('Write something or add photo');return;}
+ shrink(photo,function(small){
+  DB().ref('bdc2_posts').push({text:text,photo:small,time:Date.now(),name:'Big Dreamer Construction'})
+  .then(function(){
+   if(t)t.value='';
+   if(p){p.src='';p.style.display='none';}
+   alert('Posted ✅ Photo saved online');
+  }).catch(function(e){alert('Post failed: '+e.message)});
+ });
+};
+function loadPosts(){
+ var feed=document.getElementById('feed');
+ if(!feed||!DB())return;
+ DB().ref('bdc2_posts').limitToLast(50).on('value',function(snap){
+  var arr=[];
+  snap.forEach(function(ch){var v=ch.val();v._id=ch.key;arr.push(v);});
+  arr.reverse();
+  if(!arr.length)return;
+  feed.innerHTML=arr.map(function(post){
+   return '<div style="background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)">'
+   +'<b>🏗️ Big Dreamer Construction</b><div style="color:#888;font-size:12px">'+new Date(post.time||Date.now()).toLocaleString()+'</div>'
+   +(post.text?'<p style="white-space:pre-wrap">'+esc(post.text)+'</p>':'')
+   +(post.photo?'<img src="'+post.photo+'" style="width:100%;border-radius:12px;display:block">':'')
+   +'</div>';
+  }).join('');
+ });
+}
+setTimeout(loadPosts,800);
+})();
+  </script>
+</body>
 </html>
