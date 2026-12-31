@@ -1054,7 +1054,7 @@ const works=[
 let selected=null,step=0,clientInfo=&quot;&quot;,lastEstimate=&quot;&quot;,sizeChosen=0;
 const chat=document.getElementById('chat'),box=document.getElementById('services');
 
-function speak(t){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);let vs=speechSynthesis.getVoices();let v=vs.find(x=>x.lang=='en-LR')||vs.find(x=>/male|david|daniel|george|james/i.test(x.name))||vs.find(x=>x.lang.startsWith('en'));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-LR';u.pitch=0.9;u.rate=0.9;speechSynthesis.speak(u)}
+function speak(t){return;Synthesis.cancel();let u=new SpeechSynthesisUtterance(t);let vs=speechSynthesis.getVoices();let v=vs.find(x=>x.lang=='en-LR')||vs.find(x=>/male|david|daniel|george|james/i.test(x.name))||vs.find(x=>x.lang.startsWith('en'));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-LR';u.pitch=0.9;u.rate=0.9;speechSynthesis.speak(u)}
 function addMsg(t,who){let d=document.createElement('div');d.className='msg '+who;d.innerHTML=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;if(who==='helper')speak(t.replace(/<[^>]*>/g,' '))}
 function buttons(list,fn){box.innerHTML='';list.forEach((s,i)=>{let b=document.createElement('button');b.innerText=s;b.onclick=()=>fn(i,s);box.appendChild(b)})}
 function showSend(){buttons([&quot;CONNECT TO BOSS THOMAS&quot;,&quot;⬅ BACK TO WORKS&quot;,&quot;🏠 START OVER&quot;],i=>{if(i==0)sendBoss();else if(i==1){addMsg(&quot;Which work estimate do you need?&quot;,'helper');buttons(works.map(w=>w[0]),j=>askService(j))}else startHelper()})}
