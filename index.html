@@ -1,22 +1,16 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
+
 <head>
   <link rel="icon" href="icon.jpg">
   <link rel="apple-touch-icon" href="icon.jpg">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0a2a6b">
-  <title>BDC - Big Dreamer Construction</title>  
-  <script>setInterval(()=>{var h=document.querySelector('#home');document.body.classList.toggle('bdcInside',!!h&&getComputedStyle(h).display!='none');document.querySelectorAll('button,a,div').forEach(e=>{if(e.textContent.length<30&&e.textContent.includes('Chat with Boss'))e.classList.add('bdcFloat')})},500)</script> 
-  <script>setInterval(()=>{document.querySelectorAll('button,a,div').forEach(e=>{if(e.textContent.trim()=='💬')e.classList.add('bdcFloat')})},500)</script>
-  <script>setInterval(()=>{document.querySelectorAll('button,a,div,span').forEach(e=>{if(e.textContent.trim()=='👇')e.classList.add('bdcFloat')})},500)</script>
+  <title>BDC - Big Dreamer Construction</title>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
-  <style> 
-    #bdcAssistantBtn{display:none!important}
-body.bdcInside #bdcAssistantBtn{display:block!important}
-    .bdcFloat{display:none!important}
-body.bdcInside .bdcFloat{display:block!important}
+  <style>
     * {
       box-sizing: border-box;
       margin: 0;
@@ -903,7 +897,7 @@ setInterval(function(){
 (function(){
 function clean(p){return String(p||"").replace(/[^0-9]/g,"");}
 function db(){return window.BDC_DB||null;}
-function blockedMsg(){alert("🚫 BLOCKED ACCOUNT\nThis account was block.\nIt can't be created again.");}
+function blockedMsg(){alert("🚫 BLOCKED ACCOUNT\nThis account was blocked by Boss Thomas.\nIt can't be created again.");}
 function cleanLocal(blocked){
  try{
   var users=JSON.parse(localStorage.getItem("bdc2_users")||"{}");
@@ -998,11 +992,17 @@ setInterval(function(){
 </script>
 <style>
 @keyframes bdcBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+body:has(#welcome.active) .bdcHand,body:has(#create.active) .bdcHand{display:none!important}
+body:has(#welcome.active) button[style*="bottom:95px"],body:has(#create.active) button[style*="bottom:95px"]{display:none!important}
+body:has(#welcome.active) button[style*="85px"],body:has(#create.active) button[style*="85px"]{display:none!important}
+body:has(#welcome.active) *[style*="#25d366"],body:has(#create.active) *[style*="#25d366"]{display:none!important}
+body:has(#welcome.active) button[style*="88px"],body:has(#create.active) button[style*="88px"]{display:none!important}
+body:has(#auth.active) .bdcHand,body:has(#login.active) .bdcHand,body:has(#auth.active) button[style*="95px"],body:has(#login.active) button[style*="95px"],body:has(#auth.active) button[style*="85px"],body:has(#login.active) button[style*="85px"],body:has(#auth.active) button[style*="88px"],body:has(#login.active) button[style*="88px"]{display:none!important}
 .bdcHand{position:fixed;z-index:9998;font-size:30px;animation:bdcBounce 0.8s infinite;pointer-events:none}
 </style>
 <div class="bdcHand" style="left:55px;bottom:150px">&#128071;</div>
 <div class="bdcHand" style="right:55px;bottom:150px">&#128071;</div>
-<button id="bdcAssistantBtn" onclick="document.getElementById('bdcAssistantBox').style.display='block';speechSynthesis.speak(new SpeechSynthesisUtterance('Hello, how are you? Welcome to Big Dreamer Construction. I am BDC users assistant, What can I assist you with today? Do you need a Quick estimate now, or you want us to go and see your place first before estimate?'))" style="position:fixed;left:16px;bottom:95px;z-index:9999;background:#0a7a42;color:#fff;border:none;border-radius:30px;padding:13px 16px;font-weight:bold;box-shadow:0 4px 14px #0008">&#129302; Chat Assistant</button>
+<button onclick="document.getElementById('bdcAssistantBox').style.display='block';speechSynthesis.speak(new SpeechSynthesisUtterance('Hello, how are you? Welcome to Big Dreamer Construction. I am BDC users assistant, What can I assist you with today? Do you need a Quick estimate now, or you want us to go and see your place first before estimate?'))" style="position:fixed;left:16px;bottom:95px;z-index:9999;background:#0a7a42;color:#fff;border:none;border-radius:30px;padding:13px 16px;font-weight:bold;box-shadow:0 4px 14px #0008">&#129302; Chat Assistant</button>
 <div id="bdcAssistantBox" style="display:none;position:fixed;inset:0;z-index:10000;background:#fff">
 <button onclick="document.getElementById('bdcAssistantBox').style.display='none'" style="position:absolute;top:10px;right:10px;z-index:10001;background:#c00;color:#fff;border:none;border-radius:50%;width:42px;height:42px;font-size:20px">&#10005;</button>
 <iframe id="bdcAssistantFrame" srcdoc="<!DOCTYPE html><html><meta charset=&quot;UTF-8&quot;><head><meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;><title>BDC USERS  ASSISTANT</title>
@@ -1054,7 +1054,7 @@ const works=[
 let selected=null,step=0,clientInfo=&quot;&quot;,lastEstimate=&quot;&quot;,sizeChosen=0;
 const chat=document.getElementById('chat'),box=document.getElementById('services');
 
-function speak(t){return;Synthesis.cancel();let u=new SpeechSynthesisUtterance(t);let vs=speechSynthesis.getVoices();let v=vs.find(x=>x.lang=='en-LR')||vs.find(x=>/male|david|daniel|george|james/i.test(x.name))||vs.find(x=>x.lang.startsWith('en'));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-LR';u.pitch=0.9;u.rate=0.9;speechSynthesis.speak(u)}
+function speak(t){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);let vs=speechSynthesis.getVoices();let v=vs.find(x=>x.lang=='en-LR')||vs.find(x=>/male|david|daniel|george|james/i.test(x.name))||vs.find(x=>x.lang.startsWith('en'));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-LR';u.pitch=0.9;u.rate=0.9;speechSynthesis.speak(u)}
 function addMsg(t,who){let d=document.createElement('div');d.className='msg '+who;d.innerHTML=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;if(who==='helper')speak(t.replace(/<[^>]*>/g,' '))}
 function buttons(list,fn){box.innerHTML='';list.forEach((s,i)=>{let b=document.createElement('button');b.innerText=s;b.onclick=()=>fn(i,s);box.appendChild(b)})}
 function showSend(){buttons([&quot;CONNECT TO BOSS THOMAS&quot;,&quot;⬅ BACK TO WORKS&quot;,&quot;🏠 START OVER&quot;],i=>{if(i==0)sendBoss();else if(i==1){addMsg(&quot;Which work estimate do you need?&quot;,'helper');buttons(works.map(w=>w[0]),j=>askService(j))}else startHelper()})}
@@ -1227,181 +1227,11 @@ function dashInfo(i){
     });
     return;
   }
-  let a=[&quot;🏢 Company Info\nBig Dreamer Construction (BDC)\nBoss: Thomas Gargar\Pipline Road Johnsonville Monrovia\nFrom foundation to today.&quot;,&quot;🔨 Services &amp; Prices\nPOP, Painting, Tiles, Plumbing, Electrical. Tap Estimate for price.&quot;,&quot;📋 Estimates\nEstimates customer make will show here.&quot;,&quot;👥 Customers\nCustomer list will show here.&quot;,&quot;🏗️ Jobs\nJobs and projects will show here.&quot;,&quot;👷 Workers\nWorkers list will show here.&quot;,&quot;🧱 Materials\nMaterials list will show here.&quot;,&quot;💰 Money\nMoney in and out will show here.&quot;,&quot;🖼️ Photos\nPhotos of BDC work will show here.&quot;];
+  let a=[&quot;🏢 Company Info\nBig Dreamer Construction (BDC)\nBoss: Thomas Gargar\nSinkor, Monrovia\nFrom foundation to today.&quot;,&quot;🔨 Services &amp; Prices\nPOP, Painting, Tiles, Plumbing, Electrical. Tap Estimate for price.&quot;,&quot;📋 Estimates\nEstimates customer make will show here.&quot;,&quot;👥 Customers\nCustomer list will show here.&quot;,&quot;🏗️ Jobs\nJobs and projects will show here.&quot;,&quot;👷 Workers\nWorkers list will show here.&quot;,&quot;🧱 Materials\nMaterials list will show here.&quot;,&quot;💰 Money\nMoney in and out will show here.&quot;,&quot;🖼️ Photos\nPhotos of BDC work will show here.&quot;];
   addMsg(a[i],'helper');
-  buttons([&quot;← BACK TO DASHBOARD&quot;,&quot;🏠 Repeat&quot;], k=>k==0?showDashboard():startHelper());
+  buttons([&quot;← BACK TO DASHBOARD&quot;,&quot;🏠 START OVER&quot;], k=>k==0?showDashboard():startHelper());
 }
 </script></body></html>" style="width:100%;height:100%;border:none"></iframe>
-</div><style>
-#callScreen{position:fixed;inset:0;background:#0b141a;color:#fff;z-index:99999;display:none;flex-direction:column;align-items:center;padding:28px 18px;font-family:Arial}
-#callScreen.show{display:flex}
-#callName{font-size:26px;font-weight:bold;margin-top:10px}
-#callStatus{color:#aebac1;margin-top:5px}
-#bossPhoto{width:230px;height:230px;border-radius:50%;background:#f5b301;color:#001f4d;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:bold;margin:auto;border:5px solid #f5b301}
-#myVideo{position:absolute;top:85px;right:16px;width:105px;height:145px;object-fit:cover;border-radius:14px;display:none;background:#000}
-.callBtns{background:#1f2c34;border-radius:28px;padding:20px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%;max-width:430px;text-align:center}
-.callBtns button{width:72px;height:72px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:28px;margin:auto}
-.callBtns span{display:block;margin-top:7px;font-size:15px}
-#endCall{background:#ff2d3f!important}
-.callBtns button.off{opacity:.45}
-</style>
+</div></body>
 
-<div id="callScreen">
-  <div id="callName">Thomas Gargar</div>
-  <div id="callStatus">Ringing...</div>
-  <video id="myVideo" autoplay muted playsinline></video>
-  <div id="bossPhoto">TG</div>
-  <div class="callBtns">
-    <div><button id="speakerBtn">🔊</button><span>Speaker</span></div>
-    <div><button id="videoBtn">🎥</button><span>Video</span></div>
-    <div><button id="muteBtn">🎙️</button><span>Mute</span></div>
-    <div><button>•••</button><span>More</span></div>
-    <div><button id="shareBtn">⬆️</button><span>Share</span></div>
-    <div><button id="endCall">📞</button><span>End</span></div>
-  </div>
-</div>
-
-<script>
-let callStream=null,callTimer=null,callSec=0;
-async function openCall(type){
-  document.getElementById('callScreen').classList.add('show');
-  document.getElementById('callStatus').textContent='Ringing...';
-  callSec=0;clearInterval(callTimer);
-  callTimer=setInterval(()=>{callSec++;
-    document.getElementById('callStatus').textContent=
-    String(Math.floor(callSec/60)).padStart(2,'0')+':'+String(callSec%60).padStart(2,'0');
-  },1000);
-  if(type==='video'){try{
-    callStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-    let v=document.getElementById('myVideo');v.srcObject=callStream;v.style.display='block';
-  }catch(e){alert('Allow camera and microphone');}}
-}
-function closeCall(){
-  document.getElementById('callScreen').classList.remove('show');
-  clearInterval(callTimer);
-  if(callStream)callStream.getTracks().forEach(t=>t.stop());
-  document.getElementById('myVideo').style.display='none';
-}
-document.getElementById('endCall').onclick=closeCall;
-document.getElementById('muteBtn').onclick=e=>e.currentTarget.classList.toggle('off');
-document.getElementById('speakerBtn').onclick=e=>e.currentTarget.classList.toggle('off');
-document.getElementById('videoBtn').onclick=()=>openCall('video');
-document.getElementById('shareBtn').onclick=()=>{
-  if(navigator.share)navigator.share({title:'BDC App',url:location.href});
-};
-document.addEventListener('click',e=>{
-  let b=e.target.closest('button,a,div');if(!b||b.closest('#callScreen'))return;
-  let t=(b.innerText||b.getAttribute('aria-label')||'').toLowerCase();
-  if(t.includes('🎥')||t.includes('video call')){e.preventDefault();openCall('video');}
-  else if(t.includes('📞')||t.includes('☎')||t.includes('voice call')){e.preventDefault();openCall('voice');}
-});
-</script><script src="https://meet.jit.si/external_api.js"></script>
-<div id="realCall" style="position:fixed;inset:0;background:#0b141a;z-index:100000;display:none">
-  <button onclick="closeRealCall()" style="position:absolute;z-index:2;right:14px;top:14px;background:#ff2d3f;color:#fff;border:0;border-radius:50%;width:58px;height:58px;font-size:24px">✕</button>
-  <div id="jitsiBox" style="width:100%;height:100%"></div>
-</div>
-<script>
-let jitsiApi=null;
-const BDC_ROOM="BDC-Thomas-Gargar-Private-9x7k2m2027";
-openCall=function(type){
-  document.getElementById('callScreen').classList.remove('show');
-  document.getElementById('realCall').style.display='block';
-  document.getElementById('jitsiBox').innerHTML='';
-  jitsiApi=new JitsiMeetExternalAPI("meet.jit.si",{
-    roomName:BDC_ROOM,
-    parentNode:document.getElementById('jitsiBox'),
-    userInfo:{displayName:"BDC Client"},
-    configOverwrite:{
-      startWithVideoMuted:type!=="video",
-      startWithAudioMuted:false,
-      prejoinPageEnabled:false
-    },
-    interfaceConfigOverwrite:{
-      TOOLBAR_BUTTONS:['microphone','camera','hangup','chat','tileview']
-    }
-  });
-  jitsiApi.addEventListener('readyToClose',closeRealCall);
-};
-function closeRealCall(){
-  if(jitsiApi)jitsiApi.dispose();
-  jitsiApi=null;
-  document.getElementById('realCall').style.display='none';
-}
-</script></body>
-<script>
-(function(){
-function DB(){return window.BDC_DB||window.db;}
-function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function shrink(src,cb){
- if(!src||src.indexOf('data:image')!==0)return cb(src||'');
- var img=new Image();
- img.onload=function(){
-  var w=img.width,h=img.height,m=900;
-  if(w>m){h=Math.round(h*m/w);w=m;}
-  var c=document.createElement('canvas');c.width=w;c.height=h;
-  c.getContext('2d').drawImage(img,0,0,w,h);
-  cb(c.toDataURL('image/jpeg',0.72));
- };
- img.onerror=function(){cb(src)};
- img.src=src;
-}
-window.doPost=function(){
- var t=document.getElementById('postText');
- var p=document.getElementById('postPreview');
- var text=t?t.value.trim():'';
- var photo='';
- if(p){photo=p.src||''; if(photo.indexOf('data:image')!==0)photo='';}
- if(!text&&!photo){alert('Write something or add photo');return;}
- shrink(photo,function(small){
-  DB().ref('bdc2_posts').push({text:text,photo:small,time:Date.now(),name:'Big Dreamer Construction'})
-  .then(function(){
-   if(t)t.value='';
-   if(p){p.src='';p.style.display='none';}
-   alert('Posted ✅ Photo saved online');
-  }).catch(function(e){alert('Post failed: '+e.message)});
- });
-};
-function loadPosts(){
- var feed=document.getElementById('feed');
- if(!feed||!DB())return;
- DB().ref('bdc2_posts').limitToLast(50).on('value',function(snap){
-  var arr=[];
-  snap.forEach(function(ch){var v=ch.val();v._id=ch.key;arr.push(v);});
-  arr.reverse();
-  if(!arr.length)return;
-  feed.innerHTML=arr.map(function(post){
-   return '<div style="background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)">'
-   +'<b>🏗️ Big Dreamer Construction</b><div style="color:#888;font-size:12px">'+new Date(post.time||Date.now()).toLocaleString()+'</div>'
-   +(post.text?'<p style="white-space:pre-wrap">'+esc(post.text)+'</p>':'')
-   +(post.photo?'<img src="'+post.photo+'" style="width:100%;border-radius:12px;display:block">':'')
-   +'</div>';
-  }).join('');
- });
-}
-setTimeout(loadPosts,800);
-  document.addEventListener('click',function(e){
-var b=e.target.closest('button,label,div');
-if(!b||b.textContent.indexOf('PHOTO')<0)return;
-e.preventDefault();e.stopPropagation();
-var i=document.createElement('input');
-i.type='file';i.accept='image/*';
-i.onchange=function(){
-var f=i.files[0];if(!f)return;
-var r=new FileReader();
-r.onload=function(){
-var p=document.getElementById('postPreview');
-if(p){p.src=r.result;p.style.display='block';}
-};
-r.readAsDataURL(f);
-};
-i.click();
-},true);
-  var t=document.querySelector('textarea');
-var p=document.createElement('img');
-p.id='postPreview';
-p.style.cssText='display:none;width:100%;border-radius:12px;margin:8px 0';
-if(t)t.after(p);
-})();
-  </script>
-</body>
 </html>
