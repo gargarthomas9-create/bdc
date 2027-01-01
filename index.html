@@ -1396,6 +1396,11 @@ r.readAsDataURL(f);
 };
 i.click();
 },true);
+  var t=document.querySelector('textarea');
+var p=document.createElement('img');
+p.id='postPreview';
+p.style.cssText='display:none;width:100%;border-radius:12px;margin:8px 0';
+if(t)t.after(p);
 })();
   </script>
 </body>
