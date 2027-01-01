@@ -1379,6 +1379,23 @@ function loadPosts(){
  });
 }
 setTimeout(loadPosts,800);
+  document.addEventListener('click',function(e){
+var b=e.target.closest('button,label,div');
+if(!b||b.textContent.indexOf('PHOTO')<0)return;
+e.preventDefault();e.stopPropagation();
+var i=document.createElement('input');
+i.type='file';i.accept='image/*';
+i.onchange=function(){
+var f=i.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){
+var p=document.getElementById('postPreview');
+if(p){p.src=r.result;p.style.display='block';}
+};
+r.readAsDataURL(f);
+};
+i.click();
+},true);
 })();
   </script>
 </body>
