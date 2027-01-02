@@ -1065,7 +1065,7 @@ function customerTalk(){addMsg(&quot;⭐ CUSTOMER TALK\n\n⭐⭐⭐⭐⭐\n\&quo
 function showFeed9(){showFeed2();addMsg(`<div style=&quot;display:flex;gap:8px&quot;><div onclick=&quot;bookVisit()&quot; style=&quot;flex:1;background:#047857;color:#fff;border-radius:12px;padding:14px;text-align:center&quot;><b>📅<br>Book Visit</b></div><div onclick=&quot;emergencyBDC()&quot; style=&quot;flex:1;background:#dc2626;color:#fff;border-radius:12px;padding:14px;text-align:center&quot;><b>🚨<br>Emergency</b></div><div onclick=&quot;customerTalk()&quot; style=&quot;flex:1;background:#b45309;color:#fff;border-radius:12px;padding:14px;text-align:center&quot;><b>⭐<br>Customer Talk</b></div></div>`,'feed')}
 function startHelper(){
   chat.innerHTML='';speechSynthesis.cancel();showFeed9();if(!sessionStorage.getItem(&quot;bdcGreet&quot;)){sessionStorage.setItem(&quot;bdcGreet&quot;,1);addMsg(&quot;Hello, how are you?,  welcome to Big Dreamer Construction. I am  BDC Users Assistant. What can I assist you with today?  do you need a Quick estimate now? or you want us to go and see your place first befor estimate?&quot;,'helper')};
- sbuttons([&quot;1. Send Estimate&quot;,&quot;2. Go See Place First&quot;],i=>{
+ buttons([&quot;1. Send Estimate&quot;,&quot;2. Go See Place First&quot;],i=>{
  if(i==2){addMsg(&quot;BDC Dashboard&quot;,'user'); showFeed9()}else  if(i==1){
    addMsg(&quot;Go See Place First&quot;,'user');
    lastEstimate=&quot;Client wants us to go see the place first. Connect to Boss Thomas for booking.&quot;;
