@@ -776,9 +776,7 @@ var accounts={},chats={},target=null,targetName="",chatRef=null;
 
 setInterval(function(){
  document.querySelectorAll("button").forEach(function(b){if(b.innerText.indexOf("Chat Boss")>-1)b.remove();});
- var old=document.getElementById("bossInbox");if(old)old.remove();
 },800);
-
 var fab=document.createElement("button");
 fab.innerHTML="💬";
 fab.style.cssText="position:fixed;right:16px;bottom:88px;z-index:9998;width:58px;height:58px;border-radius:50%;border:none;background:#25d366;color:white;font-size:26px;box-shadow:0 4px 14px #0009";
