@@ -891,6 +891,70 @@ setInterval(function(){
 },700);
 })();
 </script>
+  <script>
+(function(){
+var BOSS="0770294403",prevMax=0,first=true,actx=null;
+function clean(p){return String(p||"").replace(/\D/g,"");}
+function me(){return clean(localStorage.getItem("bdc2_me"));}
+function db(){return window.BDC_DB||null;}
+document.addEventListener("click",function(){
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();}catch(e){}
+},true);
+function alarm(){
+ try{
+  if(!actx)return;
+  [0,0.25,0.5].forEach(function(d){
+   var o=actx.createOscillator(),g=actx.createGain();
+   o.frequency.value=880;o.connect(g);g.connect(actx.destination);
+   g.gain.setValueAtTime(0.25,actx.currentTime+d);
+   g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d+0.2);
+   o.start(actx.currentTime+d);o.stop(actx.currentTime+d+0.22);
+  });
+ }catch(e){}
+ if(navigator.vibrate)navigator.vibrate([200,100,200]);
+}
+function badge(n){
+ var fab=null;
+ document.querySelectorAll("button").forEach(function(b){
+  if(b.textContent.indexOf("💬")>-1)fab=b;
+ });
+ if(!fab)return;
+ var s=document.getElementById("bdcBadge");
+ if(!s){
+  s=document.createElement("span");s.id="bdcBadge";
+  s.style.cssText="position:absolute;top:-4px;right:-4px;background:red;color:#fff;border-radius:50%;min-width:22px;height:22px;line-height:22px;font-size:13px;font-weight:bold;text-align:center;padding:0 4px;z-index:99999";
+  fab.appendChild(s);
+  fab.addEventListener("click",function(){
+   localStorage.setItem("bdc_last_read",Date.now());badge(0);
+  });
+ }
+ s.textContent=n>99?"99+":n;
+ s.style.display=n>0?"block":"none";
+}
+var iv=setInterval(function(){
+ if(!db())return;clearInterval(iv);
+ db().ref("bdc2_private_chats").on("value",function(snap){
+  var v=snap.val()||{},my=me(),last=+localStorage.getItem("bdc_last_read")||0;
+  var count=0,max=0;
+  Object.keys(v).forEach(function(k){
+   if(my!==BOSS&&clean(k)!==my)return;
+   var msgs=(v[k]&&v[k].messages)||{};
+   Object.keys(msgs).forEach(function(id){
+    var m=msgs[id];
+    if(m&&clean(m.from)!==my&&m.time){
+     if(m.time>max)max=m.time;
+     if(m.time>last)count++;
+    }
+   });
+  });
+  badge(count);
+  if(!first&&max>prevMax)alarm();
+  if(max>prevMax)prevMax=max;
+  first=false;
+ });
+},700);
+})();
+     </script>
 <script>
 (function(){
 function clean(p){return String(p||"").replace(/[^0-9]/g,"");}
